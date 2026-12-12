@@ -1,17 +1,5 @@
-import {
-	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
-	Modal,
-	Notice,
-	Plugin,
-} from 'obsidian';
-import {
-	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
-} from './settings';
-
+import { Editor, MarkdownView, MarkdownFileInfo, Modal, Notice, Plugin, } from 'obsidian';
+import { DEFAULT_SETTINGS, MyPluginSettings, SampleSettingTab, } from './settings';
 // Remember to rename these classes and interfaces!
 
 /**
@@ -100,7 +88,7 @@ export default class MyPlugin extends Plugin {
 	 * Called when the plugin is disabled. Anything registered with the
 	 * `register*` helpers is cleaned up automatically.
 	 */
-	onunload() {}
+	onunload() { }
 
 	/**
 	 * Loads the saved settings, filling in a default for every value that
