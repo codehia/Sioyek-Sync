@@ -1,22 +1,22 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import SioyekSync from './main';
 
 /** The settings this plugin saves. */
-export interface MyPluginSettings {
+export interface SioyekSyncSettings {
 	/** An example text setting. */
 	mySetting: string;
 }
 
 /** The value of each setting until the user changes it. */
-export const DEFAULT_SETTINGS: MyPluginSettings = {
+export const DEFAULT_SETTINGS: SioyekSyncSettings = {
 	mySetting: 'default',
 };
 
 /** The plugin's tab in the Obsidian settings window. */
 export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+	plugin: SioyekSync;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: SioyekSync) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}

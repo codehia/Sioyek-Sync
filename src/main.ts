@@ -1,14 +1,14 @@
 import { Editor, MarkdownView, MarkdownFileInfo, Modal, Notice, Plugin, } from 'obsidian';
-import { DEFAULT_SETTINGS, MyPluginSettings, SampleSettingTab, } from './settings';
+import { DEFAULT_SETTINGS, SioyekSyncSettings, SampleSettingTab, } from './settings';
 // Remember to rename these classes and interfaces!
 
 /**
  * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link MyPlugin.onload}.
+ * when the plugin is enabled and calls {@link SioyekSync.onload}.
  */
-export default class MyPlugin extends Plugin {
-	/** The current settings, loaded in {@link MyPlugin.onload}. */
-	settings!: MyPluginSettings;
+export default class SioyekSync extends Plugin {
+	/** The current settings, loaded in {@link SioyekSync.onload}. */
+	settings!: SioyekSyncSettings;
 
 	/**
 	 * Called when the plugin is enabled. Register commands, views and
@@ -19,9 +19,9 @@ export default class MyPlugin extends Plugin {
 		await this.loadSettings();
 
 		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
+		this.addRibbonIcon('dice', 'Greet', () => {
 			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
+			new Notice('Hello, world!');
 		});
 
 		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
@@ -98,7 +98,7 @@ export default class MyPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<SioyekSyncSettings>,
 		);
 	}
 
@@ -110,13 +110,6 @@ export default class MyPlugin extends Plugin {
 
 /** A modal that shows a short message, opened by the sample commands. */
 class SampleModal extends Modal {
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.setText('Woah!');
-	}
-
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
-	}
+	onOpen() { const { contentEl } = this; contentEl.setText('Woah!'); }
+	onClose() { const { contentEl } = this; contentEl.empty(); }
 }
