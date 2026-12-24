@@ -3,17 +3,17 @@ import SioyekSync from './main';
 
 /** The settings this plugin saves. */
 export interface SioyekSyncSettings {
-	/** An example text setting. */
-	mySetting: string;
+	/** The vault folder where new notes are created. */
+	folder: string;
 }
 
 /** The value of each setting until the user changes it. */
 export const DEFAULT_SETTINGS: SioyekSyncSettings = {
-	mySetting: 'default',
+	folder: 'Sioyek',
 };
 
 /** The plugin's tab in the Obsidian settings window. */
-export class SampleSettingTab extends PluginSettingTab {
+export class SioyekSettingTab extends PluginSettingTab {
 	plugin: SioyekSync;
 
 	constructor(app: App, plugin: SioyekSync) {
@@ -27,17 +27,26 @@ export class SampleSettingTab extends PluginSettingTab {
 
 		containerEl.empty();
 
+		// The default and the saved folder may not exist in the vault yet.
+		const folders = new Set([
+			DEFAULT_SETTINGS.folder,
+			this.plugin.settings.folder,
+			...this.app.vault.getAllFolders(true).map((folder) => folder.path),
+		]);
+
 		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
-			.addText((text) =>
-				text
-					.setPlaceholder('Enter your secret')
-					.setValue(this.plugin.settings.mySetting)
+			.setName('Note folder')
+			.setDesc('New notes are created here. Existing notes stay where they are.')
+			.addDropdown((dropdown) => {
+				for (const folder of [...folders].sort()) {
+					dropdown.addOption(folder, folder);
+				}
+				dropdown
+					.setValue(this.plugin.settings.folder)
 					.onChange(async (value) => {
-						this.plugin.settings.mySetting = value;
+						this.plugin.settings.folder = value;
 						await this.plugin.saveSettings();
-					}),
-			);
+					});
+			});
 	}
 }
