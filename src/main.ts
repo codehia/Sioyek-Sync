@@ -1,27 +1,31 @@
 import { Editor, MarkdownView, MarkdownFileInfo, Modal, Notice, Plugin, } from 'obsidian';
 import { DEFAULT_SETTINGS, SioyekSyncSettings, SampleSettingTab, } from './settings';
-// Remember to rename these classes and interfaces!
 
-/**
- * The plugin's entry point. Obsidian creates one instance of this class
- * when the plugin is enabled and calls {@link SioyekSync.onload}.
- */
 export default class SioyekSync extends Plugin {
 	/** The current settings, loaded in {@link SioyekSync.onload}. */
 	settings!: SioyekSyncSettings;
+	async findDataDir() {
+		return `${process.env.XDG_DATA_HOME}/sioyek`;
+	};
 
-	/**
-	 * Called when the plugin is enabled. Register commands, views and
-	 * event handlers here, so Obsidian can remove them when the plugin
-	 * is disabled.
-	 */
+	async importFromSioyek() {
+		const dataDir = await this.findDataDir();
+		const sharedDb = `${dataDir}/shared.db`;
+		const { DatabaseSync } = require('node:sqlite');
+		const database = new DatabaseSync(sharedDb);
+		const query = database.prepare('SELECT desc FROM highlights;');
+		new Notice(JSON.stringify(query.all()));
+
+		// Check if sioyek is installed
+		// Find and store the data dir for sioyek
+		// Check if the data dir stored matches the new one or not
+
+	};
+
 	async onload() {
 		await this.loadSettings();
-
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Greet', () => {
-			// Called when the user clicks the icon.
-			new Notice('Hello, world!');
+		this.addRibbonIcon('highlighter', 'Import from Sioyek', () => {
+			this.importFromSioyek();
 		});
 
 		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
