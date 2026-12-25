@@ -2,7 +2,7 @@
 	"id": "sioyek-sync",
 	"name": "Sioyek Sync",
 	"version": "1.0.0",
-	"minAppVersion": "1.6.6",
+	"minAppVersion": "1.13.0",
 	"description": "Syncs Annotations/Highlights from Sioyek",
 	"author": "Soumyaranjan Acharya",
 	"authorUrl": "https://sacharya.dev",
