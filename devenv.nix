@@ -1,4 +1,8 @@
-_: {
+{ pkgs, ... }: {
+  packages = with pkgs; [
+    sqlite
+    litecli
+  ];
   languages = {
     javascript = {
       enable = true;
