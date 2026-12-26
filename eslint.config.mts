@@ -29,4 +29,11 @@ export default defineConfig(
 		},
 	},
 	...obsidianmd.configs.recommended,
+	{
+		rules: {
+			'prefer-const': 'warn',
+			curly: 'warn',
+			'obsidianmd/rule-custom-message': 'warn',
+		}
+	}
 );
