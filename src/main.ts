@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { homedir } from 'os';
-import { join } from 'path';
+import { basename, join } from 'path';
 import { Notice, Plugin } from 'obsidian';
 import { DEFAULT_SETTINGS, SioyekSyncSettings, SioyekSettingTab } from './settings';
 import fs from 'fs';
@@ -32,14 +32,15 @@ export default class SioyekSync extends Plugin {
 			}
 		}
 		return [true, ''];
-
 	}
-
 
 	async importFromSioyek() {
 		if (this.importing) return;
 
 		this.importing = true;
+		this.settings.outputDir ||= DEFAULT_SETTINGS.outputDir;
+		const folderPath = this.app.vault.getFolderByPath(this.settings.outputDir) ?? await this.app.vault.createFolder(this.settings.outputDir);
+		console.log(folderPath.children);
 
 		const sharedDb = this.getDbPathfromDataHome("shared");
 		const localDb = this.getDbPathfromDataHome("local");
@@ -73,10 +74,45 @@ export default class SioyekSync extends Plugin {
 				doc_hash.hash`;
 
 		const documents = this.query<Documents>(sharedDb, documentsQuery, localDbAttachQuery);
-
 		for (let document of documents) {
 			document.highlightDetails = JSON.parse(document.highlightDetailsString);
 		}
+
+		for (const document of documents) {
+			// TODO: if the note exists, update it instead
+
+			if (!document.highlightDetails.length) {
+				continue
+			}
+			let fileName = basename(document.bookPath, '.pdf');
+			fileName = this.sanitizeFileName(fileName);
+			let file = await this.app.vault.create(`${folderPath.path}/${fileName}.md`, "");
+			await this.app.fileManager.processFrontMatter(file, (frontmatter) => frontmatter['sioyek-id'] = document.sioyekId);
+			let fileBody = this.createFileBody(document.highlightDetails);
+			await this.app.vault.append(file, fileBody);
+
+			console.log(document.bookPath, '->', file);
+
+		}
+	}
+
+	private createFileBody(highlights: HighlightDetails[]): string {
+		let bodyTexts: string[] = [];
+
+		for (const highlight of highlights) {
+			bodyTexts.push(`${highlight.text.trim()} ^${highlight.id.replaceAll(/[{}]/g, '').trim()}`);
+			bodyTexts.push("\n---");
+		}
+
+		return bodyTexts.join("\n");
+
+	}
+
+
+	private sanitizeFileName(fileName: string): string {
+		const authorStart = fileName.lastIndexOf(' -');
+		fileName = (authorStart !== -1) ? fileName.slice(0, authorStart) : fileName;
+		return fileName.replaceAll(/[:#|^%[\]]+/g, '-').trim();
 	}
 
 	private getDbPathfromDataHome(dbname: string): string {
@@ -84,20 +120,11 @@ export default class SioyekSync extends Plugin {
 		return `${dataDir}/${dbname}.db`;
 	};
 
-
-
-
 	private query<T>(file: string, sql: string, setUpQueries: string[] = []): T[] {
 		const database = new DatabaseSync(file, { readOnly: true });
-
 		if (setUpQueries) {
 			for (const setup of setUpQueries) {
-				try {
-					database.prepare(setup).run();
-					console.log('setup', setup);
-				} catch (error) {
-					console.log(error);
-				}
+				database.prepare(setup).run();
 			}
 		}
 		try {
@@ -107,14 +134,10 @@ export default class SioyekSync extends Plugin {
 		}
 	}
 
-
 	private async handleSettings() {
 		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
 		this.addSettingTab(new SioyekSettingTab(this.app, this));
 	};
-	async saveSettings() {
-		await this.saveData(this.settings);
-	}
 
 	async onload() {
 		await this.handleSettings();
