@@ -1,8 +1,10 @@
-import { App, PluginSettingTab, SettingDefinitionItem } from "obsidian";
-import SioyekSync from "./main";
+import { App, PluginSettingTab, SettingDefinitionItem } from 'obsidian';
+import SioyekSync from './main';
 
-export const DEFAULT_SETTINGS = { outputDir: "Sioyek" }
-export interface SioyekSyncSettings { outputDir: string; }
+export const DEFAULT_SETTINGS = { outputDir: 'Sioyek' };
+export interface SioyekSyncSettings {
+	outputDir: string;
+}
 
 export class SioyekSettingTab extends PluginSettingTab {
 	plugin: SioyekSync;
@@ -13,16 +15,18 @@ export class SioyekSettingTab extends PluginSettingTab {
 	}
 
 	getSettingDefinitions(): SettingDefinitionItem<string>[] {
-		return [{
-			name: 'Sync Folder',
-			desc: `Changing the Sync Folder, does not move the files from the old folder.
+		return [
+			{
+				name: 'Sync folder',
+				desc: `Changing the Sync Folder, does not move the files from the old folder.
 				The files need to be moved manually.
 				The new folder will resync all the highlights from sioyek from the scratch.`,
-			control: {
-				type: 'text',
-				key: 'outputDir',
-				placeholder: 'Sioyek',
+				control: {
+					type: 'text',
+					key: 'outputDir',
+					placeholder: 'Sioyek',
+				},
 			},
-		}]
+		];
 	}
 }

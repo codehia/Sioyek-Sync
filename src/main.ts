@@ -6,19 +6,18 @@ import { DEFAULT_SETTINGS, SioyekSyncSettings, SioyekSettingTab } from './settin
 import fs from 'fs';
 
 interface HighlightDetails {
-	id: string,
-	text: string,
-	annotation: string | null,
-	distanceFromTop: number
+	id: string;
+	text: string;
+	annotation: string | null;
+	distanceFromTop: number;
 }
 
 interface Documents {
-	highlightDetails: HighlightDetails[],
-	highlightDetailsString: string,
-	bookPath: string,
+	highlightDetails: HighlightDetails[];
+	highlightDetailsString: string;
+	bookPath: string;
 	sioyekId: string;
 }
-
 
 export default class SioyekSync extends Plugin {
 	settings!: SioyekSyncSettings;
@@ -35,17 +34,23 @@ export default class SioyekSync extends Plugin {
 	}
 
 	async importFromSioyek() {
-		if (this.importing) return;
+		if (this.importing) {
+			return;
+		}
 
 		this.importing = true;
 		this.settings.outputDir ||= DEFAULT_SETTINGS.outputDir;
-		const folderPath = this.app.vault.getFolderByPath(this.settings.outputDir) ?? await this.app.vault.createFolder(this.settings.outputDir);
-		console.log(folderPath.children);
+		const folderPath =
+			this.app.vault.getFolderByPath(this.settings.outputDir) ??
+			(await this.app.vault.createFolder(this.settings.outputDir));
 
-		const sharedDb = this.getDbPathfromDataHome("shared");
-		const localDb = this.getDbPathfromDataHome("local");
+		const sharedDb = this.getDbPathfromDataHome('shared');
+		const localDb = this.getDbPathfromDataHome('local');
 
-		const [pathsExist, failedPath] = this.checkPathsExist([sharedDb, localDb]);
+		const [pathsExist, failedPath] = this.checkPathsExist([
+			sharedDb,
+			localDb,
+		]);
 
 		if (!pathsExist) {
 			new Notice(`${failedPath} not found!`);
@@ -73,54 +78,60 @@ export default class SioyekSync extends Plugin {
 			GROUP BY
 				doc_hash.hash`;
 
-		const documents = this.query<Documents>(sharedDb, documentsQuery, localDbAttachQuery);
-		for (let document of documents) {
-			document.highlightDetails = JSON.parse(document.highlightDetailsString);
+		const documents = this.query<Documents>(
+			sharedDb,
+			documentsQuery,
+			localDbAttachQuery,
+		);
+		for (const document of documents) {
+			document.highlightDetails = JSON.parse(document.highlightDetailsString,) as HighlightDetails[];
 		}
 
 		for (const document of documents) {
 			// TODO: if the note exists, update it instead
 
 			if (!document.highlightDetails.length) {
-				continue
+				continue;
 			}
 			let fileName = basename(document.bookPath, '.pdf');
 			fileName = this.sanitizeFileName(fileName);
-			let file = await this.app.vault.create(`${folderPath.path}/${fileName}.md`, "");
-			await this.app.fileManager.processFrontMatter(file, (frontmatter) => frontmatter['sioyek-id'] = document.sioyekId);
-			let fileBody = this.createFileBody(document.highlightDetails);
+			const file = await this.app.vault.create(`${folderPath.path}/${fileName}.md`, '',);
+			await this.app.fileManager.processFrontMatter(file, (frontmatter: Record<string, string>) => (frontmatter['sioyek-id'] = document.sioyekId));
+			const fileBody = this.createFileBody(document.highlightDetails);
 			await this.app.vault.append(file, fileBody);
-
-			console.log(document.bookPath, '->', file);
-
 		}
 	}
 
 	private createFileBody(highlights: HighlightDetails[]): string {
-		let bodyTexts: string[] = [];
+		const bodyTexts: string[] = [];
 
 		for (const highlight of highlights) {
-			bodyTexts.push(`${highlight.text.trim()} ^${highlight.id.replaceAll(/[{}]/g, '').trim()}`);
-			bodyTexts.push("\n---");
+			bodyTexts.push(
+				`${highlight.text.trim()} ^${highlight.id.replaceAll(/[{}]/g, '').trim()}`,
+			);
+			bodyTexts.push('\n---');
 		}
 
-		return bodyTexts.join("\n");
-
+		return bodyTexts.join('\n');
 	}
-
 
 	private sanitizeFileName(fileName: string): string {
 		const authorStart = fileName.lastIndexOf(' -');
-		fileName = (authorStart !== -1) ? fileName.slice(0, authorStart) : fileName;
+		fileName =
+			authorStart !== -1 ? fileName.slice(0, authorStart) : fileName;
 		return fileName.replaceAll(/[:#|^%[\]]+/g, '-').trim();
 	}
 
 	private getDbPathfromDataHome(dbname: string): string {
 		const dataDir = `${process.env.XDG_DATA_HOME ?? join(homedir(), '.local/share')}/sioyek`;
 		return `${dataDir}/${dbname}.db`;
-	};
+	}
 
-	private query<T>(file: string, sql: string, setUpQueries: string[] = []): T[] {
+	private query<T>(
+		file: string,
+		sql: string,
+		setUpQueries: string[] = [],
+	): T[] {
 		const database = new DatabaseSync(file, { readOnly: true });
 		if (setUpQueries) {
 			for (const setup of setUpQueries) {
@@ -135,14 +146,16 @@ export default class SioyekSync extends Plugin {
 	}
 
 	private async handleSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData() as Partial<SioyekSyncSettings>);
 		this.addSettingTab(new SioyekSettingTab(this.app, this));
-	};
+	}
 
 	async onload() {
 		await this.handleSettings();
 		this.addRibbonIcon('highlighter', 'Import from Sioyek', () => {
-			void this.importFromSioyek().finally(() => this.importing = false);
+			void this.importFromSioyek().finally(
+				() => (this.importing = false),
+			);
 		});
 	}
 }
