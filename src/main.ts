@@ -19,7 +19,6 @@ export default class SioyekSync extends Plugin {
 		const documents = getDocumentsFromSioyekDb();
 
 		for (const document of documents) {
-			if (!document.bookPath.includes('Robust Python')) continue; // TODO: Remove
 			if (!document.highlightDetails.length) {
 				continue;
 			}
