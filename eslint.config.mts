@@ -34,6 +34,7 @@ export default defineConfig(
 			'prefer-const': 'warn',
 			curly: 'warn',
 			'obsidianmd/rule-custom-message': 'warn',
+			'obsidianmd/ui/sentence-case': ['warn', { enforceCamelCaseLower: true, ignoreWords: ['Sioyek'] }],
 		}
 	}
 );
