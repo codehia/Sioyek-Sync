@@ -30,6 +30,7 @@ const context = await esbuild.context({
 		'@lezer/common',
 		'@lezer/highlight',
 		'@lezer/lr',
+		'node:sqlite', // older Node versions leave it out of builtinModules
 		...builtinModules,
 	],
 	format: 'cjs',
