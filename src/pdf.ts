@@ -1,7 +1,6 @@
-import { loadPdfJs } from "obsidian";
+import { FileSystemAdapter, loadPdfJs } from "obsidian";
 import type * as PdfJs from 'pdfjs-dist';
 import type { TextItem } from 'pdfjs-dist/types/src/display/api';
-import fs from 'fs';
 import { HighlightDetails } from "./sioyek";
 
 interface TextRange {
@@ -45,7 +44,7 @@ async function predictLineGap(pdfDocument: PdfJs.PDFDocumentProxy): Promise<numb
 
 export async function parsePdfJs(documentPath: string, highlightDetails: HighlightDetails[]) {
 	const pdfjs = (await loadPdfJs()) as typeof PdfJs;
-	const pdfBytes = new Uint8Array(fs.readFileSync(documentPath));
+	const pdfBytes = new Uint8Array(await FileSystemAdapter.readLocalFile(documentPath));
 	const pdfDocument = await pdfjs.getDocument({ data: pdfBytes }).promise;
 
 	const lineGap = await predictLineGap(pdfDocument);

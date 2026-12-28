@@ -1,4 +1,3 @@
-import fs from 'fs';
 import { homedir } from "os";
 import { join } from "path";
 import { DatabaseSync } from 'node:sqlite';
@@ -46,15 +45,15 @@ export function getDocumentsFromSioyekDb() {
 	const sharedDb = getDbPathfromDataHome('shared');
 	const localDb = getDbPathfromDataHome('local');
 
-	const [pathsExist, failedPath] = checkPathsExist([sharedDb, localDb,]);
-
-	if (!pathsExist) {
-		new Notice(`${failedPath} not found!`);
-		throw new Error(`${failedPath} not found!`);
-	}
 	const localDbAttachQuery = [`ATTACH DATABASE '${localDb}' as local;`];
 
-	const documents = query<Documents>(sharedDb, DOCUMENTS_QUERY, localDbAttachQuery,);
+	let documents: Documents[];
+	try {
+		documents = query<Documents>(sharedDb, DOCUMENTS_QUERY, localDbAttachQuery,);
+	} catch (error) {
+		new Notice(`Could not read ${sharedDb} or ${localDb}`);
+		throw error;
+	}
 
 	for (const document of documents) {
 		document.highlightDetails = JSON.parse(document.highlightDetailsString,) as HighlightDetails[];
@@ -69,23 +68,12 @@ function getDbPathfromDataHome(dbname: string): string {
 
 function query<T>(file: string, sql: string, setUpQueries: string[] = [],): T[] {
 	const database = new DatabaseSync(file, { readOnly: true });
-	if (setUpQueries) {
+	try {
 		for (const setup of setUpQueries) {
 			database.prepare(setup).run();
 		}
-	}
-	try {
 		return database.prepare(sql).all() as T[];
 	} finally {
 		database.close();
 	}
-}
-
-function checkPathsExist(paths: string[]): [boolean, string] {
-	for (const path of paths) {
-		if (!fs.existsSync(path)) {
-			return [false, path];
-		}
-	}
-	return [true, ''];
 }
