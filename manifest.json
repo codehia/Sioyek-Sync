@@ -1,7 +1,7 @@
 {
 	"id": "sioyek-sync",
 	"name": "Sioyek Sync",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"minAppVersion": "1.13.1",
 	"description": "Import highlights from Sioyek into your notes.",
 	"author": "Soumyaranjan Acharya",
