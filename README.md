@@ -30,10 +30,11 @@ Keep your PDFs where they were when you opened them in Sioyek, so the plugin can
 
 ## Known limitations
 
-- Importing again adds all highlights to the notes again.
 - Page headers and footers are included when a highlight runs over several pages.
 - Code blocks lose their indentation.
 - Changes in Obsidian are not sent back to Sioyek.
+- Highlights deleted in Sioyek stay in your notes.
+- Renaming a note makes the next import cretae a new one.
 
 ## Privacy
 

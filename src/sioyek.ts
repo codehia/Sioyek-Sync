@@ -22,9 +22,9 @@ export interface Documents {
 
 const DOCUMENTS_QUERY = `
 			SELECT
-				JSON_GROUP_ARRAY(
+			JSON_GROUP_ARRAY(
 					JSON_OBJECT(
-						'id', h.uuid,
+						'id', trim(h.uuid, '{}'),
 						'text', h.desc,
 						'annotation', h.text_annot,
 						'highlightTop', h.begin_y,
